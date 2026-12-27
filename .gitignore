@@ -11,3 +11,4 @@ wheels/
 files
 *.db
 questions.jsonl
+raw
