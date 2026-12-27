@@ -1,6 +1,7 @@
-from pathlib import Path
-from sentence_transformers import SentenceTransformer
 import sqlite3 as sq
+from pathlib import Path
+
+from sentence_transformers import SentenceTransformer
 
 FILEPATH = "ingestion/files"
 
