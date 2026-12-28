@@ -26,8 +26,17 @@ def chunker(text, size=800, overlap=200):
 
 def chunk_dir(path):
     for file in sorted(Path(path).glob("*.txt")):
-        for i, piece in enumerate(chunker(file.read_text(encoding="utf-8"))):
-            yield {"id": f"{file.stem}_{i}", "source": file.name, "text": piece}
+        raw = file.read_text(encoding="utf-8-sig") 
+        title = raw.strip().split("\n", 1)[0].strip()
+        for i, piece in enumerate(chunker(raw)):
+            to_embed = piece if i == 0 else f"{title}\n{piece}"
+            yield {
+                "id": f"{file.stem}_{i}",
+                "source": file.name,
+                "title": title,
+                "text": piece,
+                "to_embed": to_embed,
+            }
 
 
 conn = sq.connect("./naiiveRAG/db.db")
@@ -36,18 +45,30 @@ curr.execute("""
             create table if not exists vectors(
             id text primary key,
             source text,
+            title text,
             text text,
             embedding blob
         )
              """)
 
+columns = [row[1] for row in curr.execute("pragma table_info(vectors)")]
+if "title" not in columns:
+    curr.execute("alter table vectors add column title text")
+
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 for chunk in chunk_dir(FILEPATH):
     print(chunk["id"])
-    embeddings = model.encode(chunk["text"])
+    embeddings = model.encode(chunk["to_embed"])
     curr.execute(
-        "insert or replace into vectors values (?, ?, ?, ?)",
-        (chunk["id"], chunk["source"], chunk["text"], embeddings.astype("float32").tobytes()),
+        "insert or replace into vectors (id, source, title, text, embedding) values (?, ?, ?, ?, ?)",
+        (
+            chunk["id"],
+            chunk["source"],
+            chunk["title"],
+            chunk["text"],
+            embeddings.astype("float32").tobytes(),
+        ),
     )
 
 conn.commit()
+conn.close()

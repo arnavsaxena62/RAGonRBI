@@ -6,8 +6,9 @@ Retrieval over Reserve Bank of India circulars, built from scratch as the base o
 
 1. **Ingestion:** circulars saved as one `.txt` file each.
 2. **Chunking:** character-based, about 800 characters with overlap, breaking between words.
-3. **Embedding:** `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), on CPU.
-4. **Storage:** SQLite, with the chunk id, source file, text and embedding (float32 BLOB).
+3. **Titles:** each circular's title is included with the chunk text when embedding.
+4. **Embedding:** `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), on CPU.
+5. **Storage:** SQLite, with the chunk id, source file, title, text and embedding (float32 BLOB).
 
 ## Retrieval methods
 
@@ -20,36 +21,45 @@ Retrieval over Reserve Bank of India circulars, built from scratch as the base o
 
 ## Evaluation
 
-An LLM wrote one question from each of a random sample of chunks, with the sentence that answers it. A hit means the source chunk appears in the top k results.
+An LLM wrote 150 questions, each from a random chunk, with the sentence that answers it. MRR@5 and time are per-question averages.
 
-### Results (150 generated questions)
+### Latest: titles added to chunks
+
+A hit is a chunk from the source file that contains the answer sentence.
+
+| Method | recall@1 | recall@5 | recall@20 | MRR@5 | Time per query |
+|---|---|---|---|---|---|
+| Embedded | 0.447 (67) | 0.740 (111) | 0.893 (134) | 0.561 | 0.062 s |
+| Hybrid | 0.533 (80) | 0.853 (128) | 0.960 (144) | 0.664 | 0.079 s |
+| BM25 | 0.607 (91) | 0.860 (129) | 0.933 (140) | 0.714 | 0.008 s |
+| Hybrid + cross-encoder | **0.693 (104)** | **0.920 (138)** | **0.960 (144)** | **0.784** | 0.921 s |
+
+### Earlier: without titles
+
+A hit was only the exact source chunk, so these are not directly comparable with the table above.
 
 | Method | recall@1 | recall@5 | recall@20 |
 |---|---|---|---|
 | Embedded | 0.433 (65) | 0.707 (106) | 0.867 (130) |
 | Hybrid | 0.487 (73) | 0.807 (121) | 0.947 (142) |
 | BM25 | 0.513 (77) | 0.820 (123) | 0.927 (139) |
-| Hybrid + cross-encoder | **0.600 (90)** | **0.893 (134)** | **0.947 (142)** |
-
-An earlier check on 20 questions, with 150 circulars, gave embedded 60% and BM25 85%.
+| Hybrid + cross-encoder | 0.600 (90) | 0.893 (134) | 0.947 (142) |
 
 ## Findings
 
-- BM25 beat vector search at every cutoff, by 17 questions at recall@5.
-- Hybrid and BM25 are effectively tied. The differences of 2 to 4 questions are too small to rank them.
-- Hybrid finds the right chunk in its top 20 for 142 of 150 questions but in its top 5 for only 121, so there was room for a reranker.
-- Reranking raised hybrid recall@1 from 73 to 90 questions and recall@5 from 121 to 134. recall@20 is unchanged because it only reorders the same 20 chunks.
+- The cross-encoder is the most accurate method but is over 10 times slower than hybrid alone.
+- BM25 beats vector search and is the fastest method.
+- Hybrid and BM25 are close at recall@5 (128 and 129).
+- Scores rose after adding titles, but the scoring rule changed at the same time, so the effect of titles alone is not yet measured.
 
 ## Limitations
 
 - Questions were generated from the chunks, so they may reuse their wording and favour BM25.
-- Only the source chunk counts as correct, even if another chunk also answers the question.
 - Superseded circulars are not filtered.
 
 ## Next steps
 
+- [ ] Rerun the old index with the new scoring to isolate the effect of titles
+- [ ] Build a harder, handwritten test set
 - [ ] Try `bge-small-en-v1.5`
-- [ ] Add the document title to each chunk
-- [ ] Test on handwritten questions
-- [ ] Measure MRR and time per query
-- [ ] Add answer generation with citations
+- [ ] Rerank fewer candidates and compare speed and accuracy
