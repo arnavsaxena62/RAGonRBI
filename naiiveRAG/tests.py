@@ -1,13 +1,19 @@
 import json
 
 from bm25_retrieval import query as bm25_query
+from crossencoding import query as crossencoding_query
 from embedded_retrieval import query as embedded_query
 from hybrid_retrieval import rrf
 
 with open("./testing/questions.jsonl", encoding="utf-8") as f:
     questions = [json.loads(line) for line in f]
 
-methods = {"embedded": embedded_query, "hybrid": rrf, "bm25": bm25_query}
+methods = {
+    "embedded": embedded_query,
+    "hybrid": rrf,
+    "bm25": bm25_query,
+    "crossencoding": crossencoding_query,
+} 
 total = len(questions)
 
 for name, search in methods.items():
