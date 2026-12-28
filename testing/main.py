@@ -11,7 +11,7 @@ MODEL = "mistralai/mistral-nemo"
 API_KEY = os.environ["LLM_API_KEY"]
 URL = os.environ["LLM_API_BASE"].rstrip("/") + "/chat/completions"
 OUT = Path("./testing/questions.jsonl")
-TARGET = 5
+TARGET = 150
 
 PROMPT = """Below is a chunk from an RBI document.
 Write one question a user might ask that this chunk answers.

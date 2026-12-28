@@ -1,12 +1,13 @@
 import json
-from retrieval import query
+from embedded_retrieval import query as embedded_query
+from bm25 import query as bm25_query
 
 with open("./testing/questions.jsonl", encoding="utf-8") as f:
     questions = [json.loads(line) for line in f]
 
 hits = 0
 for q in questions:
-    results = query(q["question"])[:5]
+    results = bm25_query(q["question"])[:5]
     if any(r["id"] == q["chunk_id"] for r in results):
         print("PASS", q["chunk_id"])
         hits += 1
