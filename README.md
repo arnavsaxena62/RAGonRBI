@@ -63,3 +63,5 @@ A hit was only the exact source chunk, so these are not directly comparable with
 - [ ] Build a harder, handwritten test set
 - [ ] Try `bge-small-en-v1.5`
 - [ ] Rerank fewer candidates and compare speed and accuracy
+
+reference: https://arxiv.org/pdf/2312.10997v3
