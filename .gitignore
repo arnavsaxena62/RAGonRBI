@@ -12,3 +12,4 @@ files
 *.db
 questions.jsonl
 raw
+models

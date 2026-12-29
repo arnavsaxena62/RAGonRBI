@@ -45,6 +45,23 @@ A hit was only the exact source chunk, so these are not directly comparable with
 | BM25 | 0.513 (77) | 0.820 (123) | 0.927 (139) |
 | Hybrid + cross-encoder | 0.600 (90) | 0.893 (134) | 0.947 (142) |
 
+## Reranker benchmark
+
+PyTorch, ONNX and int8 dynamically quantised ONNX (AVX2), all on CPU with the same hybrid candidates. Times cover reranking only, over 150 questions and 3 rounds, so they are not comparable with the full-query times above.
+
+| Version | Candidates | recall@1 | recall@5 | MRR@5 | Median | p95 |
+|---|---|---|---|---|---|---|
+| PyTorch | 10 | 0.707 (106) | 0.887 (133) | 0.780 | **0.345 s** | 0.495 s |
+| ONNX | 10 | 0.707 (106) | 0.887 (133) | 0.780 | 0.385 s | 0.618 s |
+| ONNX int8 | 10 | 0.707 (106) | 0.880 (132) | 0.776 | 0.370 s | 0.588 s |
+| PyTorch | 20 | 0.693 (104) | **0.920 (138)** | 0.784 | 0.798 s | 1.085 s |
+| ONNX | 20 | 0.693 (104) | **0.920 (138)** | 0.784 | 0.967 s | 1.353 s |
+| ONNX int8 | 20 | 0.707 (106) | 0.913 (137) | **0.787** | 0.887 s | 1.251 s |
+
+- PyTorch was the fastest at both candidate counts. ONNX and int8 did not speed up reranking on this CPU.
+- int8 was slightly faster than unquantised ONNX, with almost no change in accuracy.
+- With PyTorch, 10 candidates instead of 20 cut median time by 57%, and recall@5 fell from 0.920 to 0.887.
+
 ## Findings
 
 - The cross-encoder is the most accurate method but is over 10 times slower than hybrid alone.
@@ -62,6 +79,6 @@ A hit was only the exact source chunk, so these are not directly comparable with
 - [ ] Rerun the old index with the new scoring to isolate the effect of titles
 - [ ] Build a harder, handwritten test set
 - [ ] Try `bge-small-en-v1.5`
-- [ ] Rerank fewer candidates and compare speed and accuracy
+- [x] Rerank fewer candidates and compare speed and accuracy
 
 reference: https://arxiv.org/pdf/2312.10997v3
