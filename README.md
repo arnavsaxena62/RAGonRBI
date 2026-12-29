@@ -1,6 +1,6 @@
-# RBI Circulars Retrieval
+# RBI Circulars RAG
 
-Retrieval over Reserve Bank of India circulars, built from scratch as the base of a RAG system. It compares keyword, vector and hybrid search. Answer generation is not built yet.
+A RAG system over Reserve Bank of India circulars, built from scratch. It compares keyword, vector and hybrid search, then answers from the retrieved text with source citations.
 
 ## Pipeline
 
@@ -18,6 +18,10 @@ Retrieval over Reserve Bank of India circulars, built from scratch as the base o
 | BM25 | SQLite FTS5 keyword search, question words joined with OR |
 | Hybrid | Reciprocal rank fusion of the two |
 | Reranked | Cross-encoder reorders the hybrid top 20 |
+
+## Answer generation
+
+An LLM answers using only the retrieved chunks and cites its sources. If the answer is not in them, it declines. Answer quality and refusals have not yet been measured on a test set.
 
 ## Evaluation
 
@@ -78,6 +82,7 @@ PyTorch, ONNX and int8 dynamically quantised ONNX (AVX2), all on CPU with the sa
 
 - [ ] Rerun the old index with the new scoring to isolate the effect of titles
 - [ ] Build a harder, handwritten test set
+- [ ] Measure citation accuracy and refusals, including unanswerable questions
 - [ ] Try `bge-small-en-v1.5`
 - [x] Rerank fewer candidates and compare speed and accuracy
 
